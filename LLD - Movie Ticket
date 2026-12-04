@@ -1,0 +1,179 @@
+import java.util.*;
+class User {
+    int userId;
+    String name;
+    User(int userId, String name) {
+        this.userId = userId;
+        this.name = name;
+    }
+}
+class Movie {
+    int movieId;
+    String movieName;
+    String language;
+
+    Movie(int movieId, String movieName, String language) {
+        this.movieId = movieId;
+        this.movieName = movieName;
+        this.language = language;
+    }
+}
+class Seat {
+    int seatId;
+    String seatNumber;
+    boolean isBooked;
+
+    Seat(int seatId, String seatNumber) {
+        this.seatId = seatId;
+        this.seatNumber = seatNumber;
+        this.isBooked = false;
+    }
+}
+
+class Theatre {
+    int theatreId;
+    String theatreName;
+    List<Seat> seats = new ArrayList<>();
+    Theatre(int theatreId, String theatreName) {
+        this.theatreId = theatreId;
+        this.theatreName = theatreName;
+    }
+    void addSeat(Seat seat) {
+        seats.add(seat);
+    }
+}
+class Show {
+    int showId;
+    Movie movie;
+    Theatre theatre;
+    String showTime;
+
+    Show(int showId, Movie movie, Theatre theatre, String showTime) {
+        this.showId = showId;
+        this.movie = movie;
+        this.theatre = theatre;
+        this.showTime = showTime;
+    }
+}
+class Booking {
+    int bookingId;
+    User user;
+    Show show;
+    List<Seat> bookedSeats;
+    double amount;
+
+    Booking(int bookingId, User user, Show show,
+            List<Seat> bookedSeats) {
+
+        this.bookingId = bookingId;
+        this.user = user;
+        this.show = show;
+        this.bookedSeats = new ArrayList<>(bookedSeats);
+        this.amount = bookedSeats.size() * 150;
+    }
+
+    void displayBooking() {
+        System.out.println("Booking ID: " + bookingId);
+        System.out.println("User: " + user.name);
+        System.out.println("Movie: " + show.movie.movieName);
+        System.out.println("Theatre: " + show.theatre.theatreName);
+        System.out.println("Show Time: " + show.showTime);
+        System.out.println("Seats:");
+
+        for (Seat seat : bookedSeats) {
+            System.out.println(seat.seatNumber);
+        }
+
+        System.out.println("Amount: Rs." + amount);
+    }
+}
+
+class Payment {
+    boolean makePayment(double amount) {
+        System.out.println("Payment of Rs." + amount + " successful!");
+        return true;
+    }
+}
+
+class MovieTicketSystem {
+
+    static int bookingCounter = 1;
+
+    static Booking bookTicket(User user, Show show,
+                              List<Integer> seatIds) {
+
+        List<Seat> selectedSeats = new ArrayList<>();
+
+        for (int id : seatIds) {
+            Seat selected = null;
+
+            for (Seat seat : show.theatre.seats) {
+                if (seat.seatId == id) {
+                    selected = seat;
+                    break;
+                }
+            }
+
+            if (selected == null || selected.isBooked) {
+                System.out.println("Seat " + id + " is unavailable!");
+                return null;
+            }
+
+            selectedSeats.add(selected);
+        }
+
+        double amount = selectedSeats.size() * 150;
+
+        Payment payment = new Payment();
+
+        if (payment.makePayment(amount)) {
+
+            for (Seat seat : selectedSeats) {
+                seat.isBooked = true;
+            }
+
+            Booking booking = new Booking(
+                bookingCounter++, user, show, selectedSeats
+            );
+
+            System.out.println("Booking Successful!");
+            return booking;
+        }
+
+        return null;
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        User user = new User(1, "Monisha");
+
+        Movie movie = new Movie(
+            101, "Avatar", "English"
+        );
+
+        Theatre theatre = new Theatre(
+            1, "PVR Cinemas"
+        );
+
+        theatre.addSeat(new Seat(1, "A1"));
+        theatre.addSeat(new Seat(2, "A2"));
+        theatre.addSeat(new Seat(3, "A3"));
+
+        Show show = new Show(
+            1, movie, theatre, "6:30 PM"
+        );
+
+        List<Integer> seats = Arrays.asList(1, 2);
+
+        Booking booking = MovieTicketSystem.bookTicket(
+            user, show, seats
+        );
+
+        if (booking != null) {
+            booking.displayBooking();
+        }
+    }
+}
