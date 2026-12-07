@@ -1,0 +1,25 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  application:
+    name: distributed-job-scheduler
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/jobscheduler}
+    username: ${DB_USER:scheduler}
+    password: ${DB_PASSWORD:scheduler123}
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+scheduler:
+  worker-id: ${WORKER_ID:${random.uuid}}
+  poll-delay-ms: ${POLL_DELAY_MS:1500}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
